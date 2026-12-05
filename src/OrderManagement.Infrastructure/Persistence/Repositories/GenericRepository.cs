@@ -19,6 +19,7 @@ public class GenericRepository<TEntity> where TEntity : class
 
     public IQueryable<TEntity> Get(
        Expression<Func<TEntity, bool>> predicate = null,
+      bool asNoTracking = true,
        params Expression<Func<TEntity, object>>[] includes)
     {
         IQueryable<TEntity> query = _dbSet;
@@ -34,7 +35,9 @@ public class GenericRepository<TEntity> where TEntity : class
             }
         }
 
-        return query;
+        return asNoTracking
+            ? query.AsNoTracking()
+            : query;
     }
 
     public async Task<bool> ExistsAsync(

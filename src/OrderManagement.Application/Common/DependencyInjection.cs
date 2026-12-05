@@ -1,5 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using OrderManagement.Application.Features.Logic;
+using OrderManagement.Application.Features.Services;
 using System.Reflection;
 
 namespace OrderManagement.Application.Common;
@@ -10,7 +12,9 @@ public static class DependencyInjection
         this IServiceCollection services)
     {
         services.AddValidatorsFromAssembly(
-            Assembly.GetExecutingAssembly());
+        Assembly.GetExecutingAssembly());
+
+        services.AddScoped<OrderService>();
 
         return services;
     }

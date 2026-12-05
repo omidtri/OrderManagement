@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using OrderManagement.Application.Features.Logic;
+using OrderManagement.Infrastructure.Features.Logic;
 using OrderManagement.Infrastructure.Persistence.Context;
 
 namespace OrderManagement.Infrastructure.Persistence;
@@ -32,6 +34,8 @@ public static class DependencyInjection
         });
 
         services.AddScoped<UnitOfWork.UnitOfWork>();
+
+        services.AddScoped<IOrderLogic, OrderLogic>();
 
         return services;
     }
