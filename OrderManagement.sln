@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{3EEB43BD-F0B3-42CF-8212-F726912A9172}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.Domain", "src\OrderManagement.Domain\OrderManagement.Domain.csproj", "{3ED5498E-5688-4E84-8A65-7F2D32DF07ED}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.Application", "src\OrderManagement.Application\OrderManagement.Application.csproj", "{0EB34D78-6DD7-4802-B8EE-B741FF4B1C02}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.Infrastructure", "src\OrderManagement.Infrastructure\OrderManagement.Infrastructure.csproj", "{A6A13486-28D3-4F35-B22F-3FF94CB8C812}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.Api", "src\OrderManagement.Api\OrderManagement.Api.csproj", "{5BC4CABF-1BF4-47A2-B2C0-8009547D541D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{07AC8DC5-A65E-42D0-B511-EA9C6FC9BABD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.UnitTests", "tests\OrderManagement.UnitTests\OrderManagement.UnitTests.csproj", "{14A1CCF8-AA57-4874-A05D-2E783F8D771B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3ED5498E-5688-4E84-8A65-7F2D32DF07ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3ED5498E-5688-4E84-8A65-7F2D32DF07ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3ED5498E-5688-4E84-8A65-7F2D32DF07ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3ED5498E-5688-4E84-8A65-7F2D32DF07ED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0EB34D78-6DD7-4802-B8EE-B741FF4B1C02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0EB34D78-6DD7-4802-B8EE-B741FF4B1C02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0EB34D78-6DD7-4802-B8EE-B741FF4B1C02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0EB34D78-6DD7-4802-B8EE-B741FF4B1C02}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A6A13486-28D3-4F35-B22F-3FF94CB8C812}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6A13486-28D3-4F35-B22F-3FF94CB8C812}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6A13486-28D3-4F35-B22F-3FF94CB8C812}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6A13486-28D3-4F35-B22F-3FF94CB8C812}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5BC4CABF-1BF4-47A2-B2C0-8009547D541D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5BC4CABF-1BF4-47A2-B2C0-8009547D541D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5BC4CABF-1BF4-47A2-B2C0-8009547D541D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5BC4CABF-1BF4-47A2-B2C0-8009547D541D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14A1CCF8-AA57-4874-A05D-2E783F8D771B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14A1CCF8-AA57-4874-A05D-2E783F8D771B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14A1CCF8-AA57-4874-A05D-2E783F8D771B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14A1CCF8-AA57-4874-A05D-2E783F8D771B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{3ED5498E-5688-4E84-8A65-7F2D32DF07ED} = {3EEB43BD-F0B3-42CF-8212-F726912A9172}
+		{0EB34D78-6DD7-4802-B8EE-B741FF4B1C02} = {3EEB43BD-F0B3-42CF-8212-F726912A9172}
+		{A6A13486-28D3-4F35-B22F-3FF94CB8C812} = {3EEB43BD-F0B3-42CF-8212-F726912A9172}
+		{5BC4CABF-1BF4-47A2-B2C0-8009547D541D} = {3EEB43BD-F0B3-42CF-8212-F726912A9172}
+		{14A1CCF8-AA57-4874-A05D-2E783F8D771B} = {07AC8DC5-A65E-42D0-B511-EA9C6FC9BABD}
+	EndGlobalSection
+EndGlobal
