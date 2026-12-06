@@ -282,7 +282,9 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
             .ToListAsync(cancellationToken);
 
         if (customers.Count != customerIds.Count)
+        {
             return CustomerErrors.NotFound;
+        }
 
         var products = await unitOfWork.ProductRepository
             .Get()
@@ -290,28 +292,32 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
             .ToListAsync(cancellationToken);
 
         if (products.Count != productIds.Count)
+        {
             return ProductErrors.NotFound;
+        }
+
+        foreach (var product in products)
+        {
+            if (!product.IsActive)
+            {
+                return ProductErrors.Inactive;
+            }
+
+            if (product.Price < 0)
+            {
+                return ProductErrors.InvalidPrice;
+            }
+        }
 
         var productDictionary = products.ToDictionary(x => x.Id);
 
         var orders = new List<Order>();
 
-        foreach (var requestOrder in request.Orders)
+        foreach (var orderRequest in request.Orders)
         {
-            foreach (var item in requestOrder.Items)
-            {
-                var product = productDictionary[item.ProductId];
+            var order = new Order(orderRequest.CustomerId);
 
-                if (!product.IsActive)
-                    return ProductErrors.Inactive;
-
-                if (product.Price < 0)
-                    return ProductErrors.InvalidPrice;
-            }
-
-            var order = new Order(requestOrder.CustomerId);
-
-            foreach (var item in requestOrder.Items)
+            foreach (var item in orderRequest.Items)
             {
                 var product = productDictionary[item.ProductId];
 
@@ -322,23 +328,31 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
                     item.Quantity);
 
                 if (addItemResult.IsError)
+                {
                     return addItemResult.Errors;
+                }
             }
 
             orders.Add(order);
         }
 
-        await unitOfWork.ExecuteInTransactionAsync(
-            async ct =>
-            {
-                await unitOfWork.OrderRepository
-                    .BulkInsertAsync(orders, ct);
-            },
-            cancellationToken);
+        try
+        {
+            await unitOfWork.ExecuteInTransactionAsync(
+                async ct =>
+                {
+                    await unitOfWork.OrderRepository.BulkInsertAsync(orders, ct);
+                },
+                cancellationToken);
 
-        return orders
-            .Select(x => x.ToViewModel())
-            .ToList();
+            return orders
+                .Select(x => x.ToViewModel())
+                .ToList();
+        }
+        catch (DbUpdateException)
+        {
+            return OrderErrors.BulkCreateFailed;
+        }
     }
 
     public async Task<ErrorOr<OrderViewModel>> ConfirmAsync(

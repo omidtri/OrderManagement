@@ -12,6 +12,8 @@ public class Customer : BaseEntity<int>
 
     public string PhoneNumber { get; private set; } = null!;
 
+    public string PasswordHash { get; private set; } = string.Empty;
+
     public UserRole Role { get; private set; }
 
     private readonly List<Order> _orders = [];
@@ -34,5 +36,13 @@ public class Customer : BaseEntity<int>
         Email = email;
         PhoneNumber = phoneNumber;
         Role = role;
+    }
+
+    public void SetPasswordHash(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+            throw new ArgumentException("Password hash cannot be empty.");
+
+        PasswordHash = passwordHash;
     }
 }

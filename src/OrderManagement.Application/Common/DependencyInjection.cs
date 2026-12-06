@@ -15,6 +15,7 @@ public static class DependencyInjection
         Assembly.GetExecutingAssembly());
 
         services.AddScoped<OrderService>();
+        services.AddScoped<AuthService>();
 
         return services;
     }

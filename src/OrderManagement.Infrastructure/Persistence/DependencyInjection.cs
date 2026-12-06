@@ -1,9 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using OrderManagement.Application.Common.Interfaces;
 using OrderManagement.Application.Features.Logic;
 using OrderManagement.Infrastructure.Features.Logic;
 using OrderManagement.Infrastructure.Persistence.Context;
+using OrderManagement.Infrastructure.Security;
 
 namespace OrderManagement.Infrastructure.Persistence;
 
@@ -36,6 +38,8 @@ public static class DependencyInjection
         services.AddScoped<UnitOfWork.UnitOfWork>();
 
         services.AddScoped<IOrderLogic, OrderLogic>();
+        services.AddScoped<IAuthLogic, AuthLogic>();
+        services.AddScoped<IPasswordHasherService, PasswordHasherService>();
 
         return services;
     }
