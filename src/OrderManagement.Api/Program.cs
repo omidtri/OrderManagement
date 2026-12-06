@@ -149,5 +149,5 @@ app.MapControllers();
 
 app.Run();
 
-//  "email": "admin@example.com",
+//  "email": "customer1@ordermanagement.local",
 //  "password": "Admin@12345"

@@ -11,7 +11,7 @@ using System.Security.Claims;
 namespace OrderManagement.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/[controller]/[action]")]
 [Authorize]
 public class OrdersController : ControllerBase
 {

@@ -7,11 +7,13 @@ public static class SeedData
     private static readonly DateTime CreatedAt =
         new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
+    //  Admin@12345
     private const string AdminPasswordHash =
-        "AQAAAAIAAYagAAAAEDCma0s7l+yR0ZRcaNjENExn1yncq/Ybczu478N9BdTVqRud6oNjSQqLLYL7b2/lQQ==";
+        "AQAAAAIAAYagAAAAEAOWl4xEuLpljSGUrklAkyrpcC+QtZrhkQQnakbrJgC/CilVfUFA2Zzs3mOfoujerw==";
 
+    //	User@12345
     private const string UserPasswordHash =
-        "AQAAAAIAAYagAAAAEOcHuBRbyMFKGf+Vpg8xFuqkbj9TZ8PZVX+gJsqZWi/Dx6LKRLN82EyNhNihyAPLzQ==";
+        "AQAAAAIAAYagAAAAEG1tJnwViytWkj0nvONHgs5fIAi/PCnA2+9JyTypWQnD4HUXHUP71ojN/Y+WHIuzUQ==";
 
     private static readonly string[] FirstNames =
     {
