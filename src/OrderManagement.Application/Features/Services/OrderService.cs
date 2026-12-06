@@ -5,6 +5,7 @@ using OrderManagement.Application.Contracts.Requests.Orders;
 using OrderManagement.Application.Contracts.Responses.Orders;
 using OrderManagement.Application.Features.Logic;
 using OrderManagement.Application.Mapping;
+using OrderManagement.Domain.Enums;
 using OrderManagement.Domain.Errors;
 
 namespace OrderManagement.Application.Features.Services;
@@ -14,15 +15,34 @@ public sealed class OrderService
     private readonly IOrderLogic _orderLogic;
     private readonly IValidator<CreateOrderRequest> _createValidator;
     private readonly IValidator<SearchOrdersRequest> _searchValidator;
+    private readonly IValidator<BulkCreateOrdersRequest> _bulkCreateOrdersRequest;
 
     public OrderService(
         IOrderLogic orderLogic,
         IValidator<CreateOrderRequest> createValidator,
-        IValidator<SearchOrdersRequest> searchValidator)
+        IValidator<SearchOrdersRequest> searchValidator,
+        IValidator<BulkCreateOrdersRequest> bulkCreateOrdersRequest)
     {
         _orderLogic = orderLogic;
         _createValidator = createValidator;
         _searchValidator = searchValidator;
+        _bulkCreateOrdersRequest = bulkCreateOrdersRequest;
+    }
+
+    public async Task<ErrorOr<OrderResponse>> ChangeStatusAsync(
+        int orderId,
+        OrderStatus newStatus,
+        CancellationToken cancellationToken)
+    {
+        var result = await _orderLogic.ChangeStatusAsync(
+            orderId,
+            newStatus,
+            cancellationToken);
+
+        if (result.IsError)
+            return result.Errors;
+
+        return result.Value.ToResponse();
     }
 
     public async Task<ErrorOr<OrderResponse>> CreateAsync(
@@ -112,5 +132,48 @@ public sealed class OrderService
                 .Select(x => x.ToResponse())
                 .ToList()
         };
+    }
+
+    public async Task<ErrorOr<List<OrderResponse>>> BulkCreateAsync(
+        BulkCreateOrdersRequest request,
+        CancellationToken cancellationToken)
+    {
+        var validationResult = await _bulkCreateOrdersRequest.ValidateAsync(
+            request,
+            cancellationToken);
+
+        if (!validationResult.IsValid)
+        {
+            return validationResult.Errors
+                .Select(x => Error.Validation(
+                    code: x.ErrorCode,
+                    description: x.ErrorMessage))
+                .ToList();
+        }
+
+        var result = await _orderLogic.BulkCreateAsync(
+            request,
+            cancellationToken);
+
+        if (result.IsError)
+            return result.Errors;
+
+        return result.Value
+            .Select(x => x.ToResponse())
+            .ToList();
+    }
+
+    public async Task<ErrorOr<OrderResponse>> ConfirmAsync(
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _orderLogic.ConfirmAsync(
+            orderId,
+            cancellationToken);
+
+        if (result.IsError)
+            return result.Errors;
+
+        return result.Value.ToResponse();
     }
 }

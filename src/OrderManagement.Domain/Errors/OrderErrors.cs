@@ -43,4 +43,15 @@ public static class OrderErrors
         Error.Conflict(
             "Order.ConcurrencyConflict",
             "Order was modified by another operation.");
+
+
+    public static Error ConfirmationFailed =>
+        Error.Failure(
+            "Order.ConfirmationFailed",
+            "Order confirmation failed.");
+
+    public static Error StatusChangeFailed =>
+        Error.Failure(
+            "Order.StatusChangeFailed",
+            "Changing order status failed.");
 }

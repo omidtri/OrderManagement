@@ -171,13 +171,15 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
         var normalizedRequest = new
         {
             request.CustomerId,
+
             Items = request.Items
-                .OrderBy(x => x.ProductId)
-                .Select(x => new
+                .GroupBy(x => x.ProductId)
+                .Select(group => new
                 {
-                    x.ProductId,
-                    x.Quantity
+                    ProductId = group.Key,
+                    Quantity = group.Sum(x => x.Quantity)
                 })
+                .OrderBy(x => x.ProductId)
                 .ToList()
         };
 
@@ -257,5 +259,237 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
                 .Select(x => x.ToViewModel())
                 .ToList()
         };
+    }
+
+    public async Task<ErrorOr<List<OrderViewModel>>> BulkCreateAsync(
+        BulkCreateOrdersRequest request,
+        CancellationToken cancellationToken)
+    {
+        var customerIds = request.Orders
+            .Select(x => x.CustomerId)
+            .Distinct()
+            .ToList();
+
+        var productIds = request.Orders
+            .SelectMany(x => x.Items)
+            .Select(x => x.ProductId)
+            .Distinct()
+            .ToList();
+
+        var customers = await unitOfWork.CustomerRepository
+            .Get()
+            .Where(x => customerIds.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+
+        if (customers.Count != customerIds.Count)
+            return CustomerErrors.NotFound;
+
+        var products = await unitOfWork.ProductRepository
+            .Get()
+            .Where(x => productIds.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+
+        if (products.Count != productIds.Count)
+            return ProductErrors.NotFound;
+
+        var productDictionary = products.ToDictionary(x => x.Id);
+
+        var orders = new List<Order>();
+
+        foreach (var requestOrder in request.Orders)
+        {
+            foreach (var item in requestOrder.Items)
+            {
+                var product = productDictionary[item.ProductId];
+
+                if (!product.IsActive)
+                    return ProductErrors.Inactive;
+
+                if (product.Price < 0)
+                    return ProductErrors.InvalidPrice;
+            }
+
+            var order = new Order(requestOrder.CustomerId);
+
+            foreach (var item in requestOrder.Items)
+            {
+                var product = productDictionary[item.ProductId];
+
+                var addItemResult = order.AddItem(
+                    product.Id,
+                    product.Name,
+                    product.Price,
+                    item.Quantity);
+
+                if (addItemResult.IsError)
+                    return addItemResult.Errors;
+            }
+
+            orders.Add(order);
+        }
+
+        await unitOfWork.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                await unitOfWork.OrderRepository
+                    .BulkInsertAsync(orders, ct);
+            },
+            cancellationToken);
+
+        return orders
+            .Select(x => x.ToViewModel())
+            .ToList();
+    }
+
+    public async Task<ErrorOr<OrderViewModel>> ConfirmAsync(
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        OrderViewModel? result = null;
+
+        try
+        {
+            await unitOfWork.ExecuteInTransactionAsync(
+                async ct =>
+                {
+                    var order = await unitOfWork.OrderRepository
+                        .Get(asNoTracking: false)
+                        .Include(x => x.Items)
+                        .FirstOrDefaultAsync(
+                            x => x.Id == orderId,
+                            ct);
+
+                    if (order is null)
+                    {
+                        throw new OrderOperationException(
+                            OrderErrors.NotFound);
+                    }
+
+                    if (order.Status != OrderStatus.Pending)
+                    {
+                        throw new OrderOperationException(
+                            OrderErrors.InvalidStatusTransition);
+                    }
+
+                    if (!order.Items.Any())
+                    {
+                        throw new OrderOperationException(
+                            OrderErrors.EmptyOrder);
+                    }
+
+                    var groupedItems = order.Items
+                        .GroupBy(x => x.ProductId)
+                        .Select(x => new
+                        {
+                            ProductId = x.Key,
+                            Quantity = x.Sum(i => i.Quantity)
+                        })
+                        .ToList();
+
+                    foreach (var item in groupedItems)
+                    {
+                        var affectedRows = await unitOfWork.InventoryRepository
+                            .Get(asNoTracking: false)
+                            .Where(x =>
+                                x.ProductId == item.ProductId &&
+                                x.Quantity >= item.Quantity)
+                            .ExecuteUpdateAsync(
+                                setters => setters.SetProperty(
+                                    x => x.Quantity,
+                                    x => x.Quantity - item.Quantity),
+                                ct);
+
+                        if (affectedRows == 0)
+                        {
+                            throw new OrderOperationException(
+                                InventoryErrors.InsufficientStock);
+                        }
+                    }
+
+                    var statusResult =
+                        order.ChangeStatus(OrderStatus.Confirmed);
+
+                    if (statusResult.IsError)
+                    {
+                        throw new OrderOperationException(
+                            statusResult.FirstError);
+                    }
+
+                    result = order.ToViewModel();
+                },
+                cancellationToken);
+        }
+        catch (OrderOperationException exception)
+        {
+            return exception.Error;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OrderErrors.ConcurrencyConflict;
+        }
+
+        return result is null
+            ? OrderErrors.ConfirmationFailed
+            : result;
+    }
+
+    private sealed class OrderOperationException : Exception
+    {
+        public Error Error { get; }
+
+        public OrderOperationException(Error error)
+        {
+            Error = error;
+        }
+    }
+
+    public async Task<ErrorOr<OrderViewModel>> ChangeStatusAsync(
+        int orderId,
+        OrderStatus newStatus,
+        CancellationToken cancellationToken)
+    {
+        OrderViewModel? result = null;
+
+        try
+        {
+            await unitOfWork.ExecuteInTransactionAsync(
+                async ct =>
+                {
+                    var order = await unitOfWork.OrderRepository
+                        .Get(asNoTracking: false)
+                        .FirstOrDefaultAsync(
+                            x => x.Id == orderId,
+                            ct);
+
+                    if (order is null)
+                    {
+                        throw new OrderOperationException(
+                            OrderErrors.NotFound);
+                    }
+
+                    var statusResult = order.ChangeStatus(newStatus);
+
+                    if (statusResult.IsError)
+                    {
+                        throw new OrderOperationException(
+                            statusResult.FirstError);
+                    }
+
+                    result = order.ToViewModel();
+                },
+                cancellationToken);
+        }
+        catch (OrderOperationException exception)
+        {
+            return exception.Error;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OrderErrors.ConcurrencyConflict;
+        }
+
+        return result is null
+            ? OrderErrors.StatusChangeFailed
+            : result;
     }
 }
