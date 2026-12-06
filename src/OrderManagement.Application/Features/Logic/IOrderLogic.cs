@@ -9,6 +9,7 @@ namespace OrderManagement.Application.Features.Logic;
 public interface IOrderLogic
 {
     Task<ErrorOr<OrderViewModel>> CreateAsync(
+        int customerId,
         CreateOrderRequest request,
         string idempotencyKey,
         CancellationToken cancellationToken);
@@ -18,6 +19,7 @@ public interface IOrderLogic
         CancellationToken cancellationToken);
 
     Task<ErrorOr<PagedResponse<OrderViewModel>>> SearchAsync(
+        int customerId,
         SearchOrdersRequest request,
         CancellationToken cancellationToken);
 

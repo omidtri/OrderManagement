@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using OrderManagement.Api.Extensions;
 using OrderManagement.Application.Contracts.Requests.Orders;
 using OrderManagement.Application.Features.Services;
+using OrderManagement.Domain.Entities;
 using OrderManagement.Domain.Enums;
 using System.Security.Claims;
 
@@ -28,17 +29,15 @@ public class OrdersController : ControllerBase
         [FromHeader(Name = "Idempotency-Key")] string idempotencyKey,
         CancellationToken cancellationToken)
     {
+        var customerId = GetCurrentUserId();
         if (!IsAdmin())
         {
-            var customerId = GetCurrentUserId();
-
             if (customerId is null)
                 return Unauthorized();
-
-            request.CustomerId = customerId.Value;
         }
 
         var result = await _orderService.CreateAsync(
+            customerId.Value,
             request,
             idempotencyKey,
             cancellationToken);
@@ -81,18 +80,12 @@ public class OrdersController : ControllerBase
         [FromQuery] SearchOrdersRequest request,
         CancellationToken cancellationToken)
     {
-        if (!IsAdmin())
-        {
-            var customerId = GetCurrentUserId();
-
-            if (customerId is null)
-                return Unauthorized();
-
-            // Users can only search their own orders.
-            request.CustomerId = customerId.Value;
-        }
+        var customerId = GetCurrentUserId();
+        if (customerId is null)
+            return Unauthorized();
 
         var result = await _orderService.SearchAsync(
+            customerId.Value,
             request,
             cancellationToken);
 

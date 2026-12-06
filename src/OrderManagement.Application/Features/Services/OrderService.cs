@@ -46,6 +46,7 @@ public sealed class OrderService
     }
 
     public async Task<ErrorOr<OrderResponse>> CreateAsync(
+        int customerId,
         CreateOrderRequest request,
         string idempotencyKey,
         CancellationToken cancellationToken)
@@ -70,6 +71,7 @@ public sealed class OrderService
         }
 
         var result = await _orderLogic.CreateAsync(
+            customerId,
             request,
             idempotencyKey,
             cancellationToken);
@@ -100,6 +102,7 @@ public sealed class OrderService
     }
 
     public async Task<ErrorOr<PagedResponse<OrderResponse>>> SearchAsync(
+        int customerId,
         SearchOrdersRequest request,
         CancellationToken cancellationToken)
     {
@@ -117,6 +120,7 @@ public sealed class OrderService
         }
 
         var result = await _orderLogic.SearchAsync(
+            customerId,
             request,
             cancellationToken);
 

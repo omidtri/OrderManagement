@@ -5,8 +5,6 @@ namespace OrderManagement.Infrastructure.Caching;
 
 public static class RedisManager
 {
-    private static readonly SemaphoreSlim InitializationLock = new(1, 1);
-
     private static ConnectionMultiplexer? _connection;
 
     private static RedisOptions? _options;
@@ -24,41 +22,29 @@ public static class RedisManager
         if (_connection != null)
             return;
 
-        await InitializationLock.WaitAsync();
+        _options = configuration
+            .GetSection(RedisOptions.SectionName)
+            .Get<RedisOptions>()
+            ?? throw new InvalidOperationException(
+                "Redis configuration is missing.");
 
-        try
-        {
-            if (_connection != null)
-                return;
+        var configurationOptions =
+            ConfigurationOptions.Parse(_options.ConnectionString);
 
-            _options = configuration
-                .GetSection(RedisOptions.SectionName)
-                .Get<RedisOptions>()
-                ?? throw new InvalidOperationException(
-                    "Redis configuration is missing.");
+        configurationOptions.AbortOnConnectFail = false;
+        configurationOptions.ConnectTimeout =
+            _options.ConnectTimeoutMilliseconds;
 
-            var configurationOptions =
-                ConfigurationOptions.Parse(_options.ConnectionString);
+        configurationOptions.SyncTimeout =
+            _options.SyncTimeoutMilliseconds;
 
-            configurationOptions.AbortOnConnectFail = false;
-            configurationOptions.ConnectTimeout =
-                _options.ConnectTimeoutMilliseconds;
+        configurationOptions.AsyncTimeout =
+            _options.AsyncTimeoutMilliseconds;
 
-            configurationOptions.SyncTimeout =
-                _options.SyncTimeoutMilliseconds;
+        configurationOptions.ConnectRetry = 3;
 
-            configurationOptions.AsyncTimeout =
-                _options.AsyncTimeoutMilliseconds;
-
-            configurationOptions.ConnectRetry = 3;
-
-            _connection = await ConnectionMultiplexer.ConnectAsync(
-                configurationOptions);
-        }
-        finally
-        {
-            InitializationLock.Release();
-        }
+        _connection = await ConnectionMultiplexer.ConnectAsync(
+            configurationOptions);
     }
 
     public static IDatabase GetDatabase()
@@ -81,5 +67,6 @@ public static class RedisManager
         await _connection.DisposeAsync();
 
         _connection = null;
+        _options = null;
     }
 }

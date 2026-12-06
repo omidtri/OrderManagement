@@ -149,14 +149,5 @@ app.MapControllers();
 
 app.Run();
 
-
-
-
-
-// DatabaseSeeder fix with hasData
-// redis cache static
-// remove customer id from request dto
-
-
 //  "email": "admin@example.com",
 //  "password": "Admin@12345"

@@ -18,6 +18,7 @@ namespace OrderManagement.Infrastructure.Features.Logic;
 public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
 {
     public async Task<ErrorOr<OrderViewModel>> CreateAsync(
+        int customerId,
         CreateOrderRequest request,
         string idempotencyKey,
         CancellationToken cancellationToken)
@@ -76,7 +77,7 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
                 }
 
                 var customer = await unitOfWork.CustomerRepository
-                    .Get(g => g.Id == request.CustomerId)
+                    .Get(g => g.Id == customerId)
                     .FirstOrDefaultAsync(cancellationToken);
 
                 if (customer is null)
@@ -121,7 +122,7 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
                     }
                 }
 
-                var order = new Order(request.CustomerId);
+                var order = new Order(customerId);
 
                 foreach (var item in request.Items)
                 {
@@ -209,6 +210,7 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
     }
 
     public async Task<ErrorOr<PagedResponse<OrderViewModel>>> SearchAsync(
+        int customerId,
         SearchOrdersRequest request,
         CancellationToken cancellationToken)
     {
@@ -217,11 +219,8 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
             .Include(x => x.Items)
             .AsQueryable();
 
-        if (request.CustomerId.HasValue)
-        {
-            query = query.Where(
-                x => x.CustomerId == request.CustomerId.Value);
-        }
+        query = query.Where(
+            x => x.CustomerId == customerId);
 
         if (request.Status.HasValue)
         {
