@@ -4,8 +4,7 @@ using OrderManagement.Domain.Entities;
 
 namespace OrderManagement.Infrastructure.Persistence.Configurations;
 
-public class ProductConfiguration
-    : IEntityTypeConfiguration<Product>
+public class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     public void Configure(EntityTypeBuilder<Product> builder)
     {
@@ -37,5 +36,7 @@ public class ProductConfiguration
             .WithOne(x => x.Product)
             .HasForeignKey<Inventory>(x => x.ProductId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasData(SeedData.Products);
     }
 }

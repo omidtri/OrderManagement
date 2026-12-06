@@ -4,8 +4,7 @@ using OrderManagement.Domain.Entities;
 
 namespace OrderManagement.Infrastructure.Persistence.Configurations;
 
-public class CustomerConfiguration
-    : IEntityTypeConfiguration<Customer>
+public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
 {
     public void Configure(EntityTypeBuilder<Customer> builder)
     {
@@ -35,6 +34,10 @@ public class CustomerConfiguration
         builder.Property(x => x.CreatedAt)
             .IsRequired();
 
+        builder.Property(x => x.PasswordHash)
+            .HasMaxLength(500)
+            .IsRequired();
+
         builder.HasIndex(x => x.Email)
             .IsUnique()
             .HasDatabaseName("IX_Customers_Email");
@@ -47,8 +50,6 @@ public class CustomerConfiguration
             .HasForeignKey(x => x.CustomerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Property(x => x.PasswordHash)
-            .HasMaxLength(500)
-            .IsRequired();
+        builder.HasData(SeedData.Customers);
     }
 }

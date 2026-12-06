@@ -4,8 +4,7 @@ using OrderManagement.Domain.Entities;
 
 namespace OrderManagement.Infrastructure.Persistence.Configurations;
 
-public class InventoryConfiguration
-    : IEntityTypeConfiguration<Inventory>
+public class InventoryConfiguration : IEntityTypeConfiguration<Inventory>
 {
     public void Configure(EntityTypeBuilder<Inventory> builder)
     {
@@ -30,5 +29,7 @@ public class InventoryConfiguration
         builder.HasIndex(x => x.ProductId)
             .IsUnique()
             .HasDatabaseName("IX_Inventories_ProductId");
+
+        builder.HasData(SeedData.Inventories);
     }
 }

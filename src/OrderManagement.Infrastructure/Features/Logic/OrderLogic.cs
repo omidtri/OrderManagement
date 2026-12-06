@@ -463,7 +463,10 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
         CancellationToken cancellationToken)
     {
         OrderViewModel? result = null;
-
+        if (newStatus == OrderStatus.Confirmed)
+        {
+            return OrderErrors.InvalidStatusTransition;
+        }
         try
         {
             await unitOfWork.ExecuteInTransactionAsync(

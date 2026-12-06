@@ -2,7 +2,7 @@
 
 namespace OrderManagement.Domain.Entities;
 
-public class IdempotencyRecord : BaseEntity<Guid>
+public class IdempotencyRecord : BaseEntity<long>
 {
     public string Scope { get; private set; } = null!;
 

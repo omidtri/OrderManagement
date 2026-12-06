@@ -2,13 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using OrderManagement.Infrastructure.Caching;
 using OrderManagement.Infrastructure.Persistence;
 using OrderManagement.Infrastructure.Persistence.Context;
-using OrderManagement.Infrastructure.Persistence.Seed;
 using OrderManagement.Application.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using OrderManagement.Api.Authentication;
 using System.Text;
 using OrderManagement.Application.Common.Interfaces;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +56,10 @@ builder.Services
         options.TokenValidationParameters =
             new TokenValidationParameters
             {
+
+                RoleClaimType = ClaimTypes.Role,
+                NameClaimType = ClaimTypes.Name,
+
                 ValidateIssuer = true,
                 ValidIssuer = jwtOptions.Issuer,
 
@@ -128,8 +132,6 @@ if (app.Environment.IsDevelopment())
 
     await dbContext.Database.MigrateAsync();
 
-    await DatabaseSeeder.SeedAsync(dbContext);
-
     app.UseSwagger();
 
     app.UseSwaggerUI(options =>
@@ -154,8 +156,6 @@ app.Run();
 // DatabaseSeeder fix with hasData
 // redis cache static
 // remove customer id from request dto
-// test validators
-
 
 
 //  "email": "admin@example.com",
