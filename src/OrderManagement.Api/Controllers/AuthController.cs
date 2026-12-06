@@ -1,6 +1,7 @@
 ﻿using ErrorOr;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OrderManagement.Api.Extensions;
 using OrderManagement.Application.Contracts.Requests.Authentication;
 using OrderManagement.Application.Features.Services;
 
@@ -17,25 +18,10 @@ public class AuthController : ControllerBase
         [FromServices] AuthService authService,
         CancellationToken cancellationToken)
     {
-        var result = await authService.LoginAsync(request,cancellationToken);
+        var result = await authService.LoginAsync(
+            request,
+            cancellationToken);
 
-        if (result.IsError)
-        {
-            if (result.Errors.Any(x =>
-                    x.Type == ErrorType.Unauthorized))
-            {
-                return Unauthorized(new
-                {
-                    Errors = result.Errors
-                });
-            }
-
-            return BadRequest(new
-            {
-                Errors = result.Errors
-            });
-        }
-
-        return Ok(result.Value);
+        return result.ToActionResult(this);
     }
 }

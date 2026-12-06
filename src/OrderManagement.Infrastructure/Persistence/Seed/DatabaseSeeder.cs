@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using OrderManagement.Domain.Entities;
 using OrderManagement.Domain.Enums;
 using OrderManagement.Infrastructure.Persistence.Context;
@@ -57,6 +58,7 @@ public static class DatabaseSeeder
             await context.Inventories.AddRangeAsync(
                 inventories,
                 cancellationToken);
+            SetCustomerPasswords(customers);
 
             await context.SaveChangesAsync(cancellationToken);
 
@@ -122,5 +124,27 @@ public static class DatabaseSeeder
         }
 
         return products;
+    }
+
+    private static void SetCustomerPasswords(
+        IEnumerable<Customer> customers)
+    {
+        var passwordHasher = new PasswordHasher<Customer>();
+
+        foreach (var customer in customers)
+        {
+            if (!string.IsNullOrWhiteSpace(customer.PasswordHash))
+                continue;
+
+            var password = customer.Role == UserRole.Admin
+                ? "Admin@12345"
+                : "User@12345";
+
+            var passwordHash = passwordHasher.HashPassword(
+                customer,
+                password);
+
+            customer.SetPasswordHash(passwordHash);
+        }
     }
 }
