@@ -176,4 +176,13 @@ public sealed class OrderService
 
         return result.Value.ToResponse();
     }
+
+    public async Task<ErrorOr<Success>> DeleteAsync(
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        return await _orderLogic.DeleteAsync(
+            orderId,
+            cancellationToken);
+    }
 }

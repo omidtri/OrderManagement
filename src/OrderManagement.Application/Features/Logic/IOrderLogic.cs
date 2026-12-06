@@ -33,4 +33,8 @@ public interface IOrderLogic
         int orderId,
         OrderStatus newStatus,
         CancellationToken cancellationToken);
+
+    Task<ErrorOr<Success>> DeleteAsync(
+        int orderId,
+        CancellationToken cancellationToken);
 }

@@ -54,4 +54,9 @@ public static class OrderErrors
         Error.Failure(
             "Order.StatusChangeFailed",
             "Changing order status failed.");
+
+    public static Error BulkCreateFailed =>
+        Error.Failure(
+            "Order.BulkCreateFailed",
+            "Bulk order creation failed.");
 }

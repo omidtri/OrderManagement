@@ -492,4 +492,41 @@ public sealed class OrderLogic(UnitOfWork unitOfWork) : IOrderLogic
             ? OrderErrors.StatusChangeFailed
             : result;
     }
+
+    public async Task<ErrorOr<Success>> DeleteAsync(
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await unitOfWork.ExecuteInTransactionAsync(
+                async ct =>
+                {
+                    var order = await unitOfWork.OrderRepository
+                        .Get(asNoTracking: false)
+                        .FirstOrDefaultAsync(
+                            x => x.Id == orderId,
+                            ct);
+
+                    if (order is null)
+                    {
+                        throw new OrderOperationException(
+                            OrderErrors.NotFound);
+                    }
+
+                    unitOfWork.OrderRepository.Delete(order);
+                },
+                cancellationToken);
+
+            return Result.Success;
+        }
+        catch (OrderOperationException exception)
+        {
+            return exception.Error;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OrderErrors.ConcurrencyConflict;
+        }
+    }
 }

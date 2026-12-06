@@ -18,6 +18,14 @@ public sealed class CreateOrderRequestValidator
             .Must(items => items != null && items.Count > 0)
             .WithMessage("An order must contain at least one item.");
 
+        RuleFor(x => x.Items)
+            .Must(items =>
+                items == null ||
+                items.GroupBy(x => x.ProductId)
+                    .All(group =>
+                        group.Sum(x => (long)x.Quantity) <= int.MaxValue))
+            .WithMessage("Total quantity of a product is too large.");
+
         RuleForEach(x => x.Items)
             .SetValidator(new CreateOrderItemRequestValidator());
     }

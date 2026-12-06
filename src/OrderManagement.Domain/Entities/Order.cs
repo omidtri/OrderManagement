@@ -90,21 +90,28 @@ public class Order : BaseEntity<int>
 
     public ErrorOr<Success> ChangeStatus(OrderStatus newStatus)
     {
-        if (Status == OrderStatus.Pending && newStatus == OrderStatus.Confirmed && _items.Count == 0)
+        if (Status == OrderStatus.Pending &&
+            newStatus != OrderStatus.Confirmed)
         {
-            return OrderErrors.EmptyOrder;
+            return OrderErrors.InvalidStatusTransition;
         }
 
-        var isValidTransition = (Status, newStatus) switch
+        if (Status == OrderStatus.Confirmed &&
+            newStatus != OrderStatus.Shipped)
         {
-            (OrderStatus.Pending, OrderStatus.Confirmed) => true,
-            (OrderStatus.Confirmed, OrderStatus.Shipped) => true,
-            (OrderStatus.Shipped, OrderStatus.Delivered) => true,
-            _ => false
-        };
-
-        if (!isValidTransition)
             return OrderErrors.InvalidStatusTransition;
+        }
+
+        if (Status == OrderStatus.Shipped &&
+            newStatus != OrderStatus.Delivered)
+        {
+            return OrderErrors.InvalidStatusTransition;
+        }
+
+        if (Status == OrderStatus.Delivered)
+        {
+            return OrderErrors.InvalidStatusTransition;
+        }
 
         Status = newStatus;
         SetUpdatedAt();
